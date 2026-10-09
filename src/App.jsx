@@ -21,10 +21,10 @@ import Posts from "./pages/app/Posts";
 import Reports from "./pages/app/Reports";
 import Collections from "./pages/app/Collections";
 import Requests from "./pages/app/Requests";
-import Rewards from "./pages/app/Rewards";
+import ReferralContests from "./pages/app/referral-contests/ReferralContests";
+import ReferralContestDetail from "./pages/app/referral-contests/ReferralContestDetail";
 import Pages from "./pages/app/Pages";
 import Categories from "./pages/app/Categories";
-import RedemptionRequests from "./pages/app/RedemtionRequests";
 import ExpertRequests from "./pages/app/ExpertRequests";
 import Emojis from "./pages/app/Emojis";
 
@@ -57,11 +57,14 @@ function App() {
         <Route path="reports" element={<Reports />} />
         <Route path="collections" element={<Collections />} />
         <Route path="requests" element={<Requests />} />
-        <Route path="rewards" element={<Rewards />} />
+        <Route path="referral-contests" element={<ReferralContests />} />
+        <Route path="referral-contests/:contestId" element={<ReferralContestDetail />} />
+        <Route path="contests" element={<Navigate to="/app/referral-contests" replace />} />
+        <Route path="rewards" element={<Navigate to="/app/referral-contests" replace />} />
+        <Route path="redemption-requests" element={<Navigate to="/app/referral-contests" replace />} />
         <Route path="pages" element={<Pages />} />
         <Route path="categories" element={<Categories />} />
         <Route path="emojis" element={<Emojis />} />
-        <Route path="redemption-requests" element={<RedemptionRequests />} />
         <Route path="expert-requests" element={<ExpertRequests />} />
       </Route>
 

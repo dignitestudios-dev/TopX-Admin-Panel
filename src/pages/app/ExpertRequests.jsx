@@ -79,7 +79,6 @@ const ExpertRequests = () => {
         </div>
       </td>
 
-      {/* Coins */}
       <td className="px-5 py-4">
         <div className="h-3 w-14 bg-gray-200 rounded"></div>
       </td>
