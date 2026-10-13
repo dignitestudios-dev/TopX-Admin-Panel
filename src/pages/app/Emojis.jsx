@@ -22,7 +22,7 @@ const Emojis = () => {
   const [totalPages, setTotalPages] = useState(1);
   const [totalItems, setTotalItems] = useState(0);
   const limit = 12;
-
+  const requestIdRef = useRef(0);
   // Upload modal states
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [emojiName, setEmojiName] = useState("");
@@ -42,30 +42,45 @@ const Emojis = () => {
   const [copiedId, setCopiedId] = useState(null);
 
   // Fetch Emojis with pagination
+
   const fetchEmojis = async (page = 1) => {
+    const requestId = ++requestIdRef.current;
+
     setLoading(true);
+
     try {
       const res = await axios.get("/emojis", {
         params: { page, limit },
       });
 
+      // Purani request ka response ignore karo
+      if (requestId !== requestIdRef.current) return;
+
       if (res.data?.success || res.data?.status === "success") {
         setEmojis(res.data?.data || []);
-        if (res.data?.pagination) {
-          setTotalPages(res.data.pagination.totalPages || 1);
-          setTotalItems(res.data.pagination.totalItems || 0);
-          setCurrentPage(res.data.pagination.currentPage || page);
+
+        const pagination = res.data?.pagination;
+
+        if (pagination) {
+          setTotalPages(pagination.totalPages || 1);
+          setTotalItems(pagination.totalItems || 0);
+          setCurrentPage(pagination.currentPage || page);
         }
       } else {
         ErrorToast(res.data?.message || "Failed to fetch emojis");
       }
     } catch (err) {
+      if (requestId !== requestIdRef.current) return;
+
       console.error("Error fetching emojis:", err);
       ErrorToast(err.response?.data?.message || "Failed to load emojis");
     } finally {
-      setLoading(false);
+      if (requestId === requestIdRef.current) {
+        setLoading(false);
+      }
     }
   };
+
 
   useEffect(() => {
     fetchEmojis(currentPage);
@@ -187,9 +202,11 @@ const Emojis = () => {
 
   // Page change
   const handlePageChange = (page) => {
-    if (page >= 1 && page <= totalPages) {
-      setCurrentPage(page);
+    if (page < 1 || page > totalPages || page === currentPage) {
+      return;
     }
+
+    setCurrentPage(page);
   };
 
   // Format date helper
@@ -386,7 +403,7 @@ const Emojis = () => {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => handlePageChange(currentPage - 1)}
-                disabled={currentPage === 1}
+                disabled={loading || currentPage === 1}
                 className="p-2 rounded-lg border border-gray-300 text-gray-600 hover:border-[#DE4B12] hover:text-[#DE4B12] disabled:opacity-40 disabled:hover:border-gray-300 disabled:hover:text-gray-600 disabled:cursor-not-allowed transition"
               >
                 <ChevronLeft className="w-4 h-4" />
@@ -410,8 +427,8 @@ const Emojis = () => {
                       <button
                         onClick={() => handlePageChange(page)}
                         className={`min-w-[34px] h-[34px] rounded-lg text-xs font-semibold transition ${currentPage === page
-                            ? "bg-[#DE4B12] text-white shadow"
-                            : "border border-gray-200 text-gray-700 hover:bg-orange-50 hover:border-[#DE4B12] hover:text-[#DE4B12]"
+                          ? "bg-[#DE4B12] text-white shadow"
+                          : "border border-gray-200 text-gray-700 hover:bg-orange-50 hover:border-[#DE4B12] hover:text-[#DE4B12]"
                           }`}
                       >
                         {page}
@@ -422,7 +439,7 @@ const Emojis = () => {
 
               <button
                 onClick={() => handlePageChange(currentPage + 1)}
-                disabled={currentPage === totalPages}
+                disabled={loading || currentPage === totalPages}
                 className="p-2 rounded-lg border border-gray-300 text-gray-600 hover:border-[#DE4B12] hover:text-[#DE4B12] disabled:opacity-40 disabled:hover:border-gray-300 disabled:hover:text-gray-600 disabled:cursor-not-allowed transition"
               >
                 <ChevronRight className="w-4 h-4" />
@@ -484,10 +501,10 @@ const Emojis = () => {
                   onDrop={handleDrop}
                   onClick={() => fileInputRef.current?.click()}
                   className={`border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer transition-all duration-200 flex flex-col items-center justify-center ${isDragging
-                      ? "border-[#DE4B12] bg-orange-50/50 scale-[1.01]"
-                      : imagePreview
-                        ? "border-green-300 bg-green-50/20"
-                        : "border-gray-300 hover:border-[#DE4B12] hover:bg-orange-50/30"
+                    ? "border-[#DE4B12] bg-orange-50/50 scale-[1.01]"
+                    : imagePreview
+                      ? "border-green-300 bg-green-50/20"
+                      : "border-gray-300 hover:border-[#DE4B12] hover:bg-orange-50/30"
                     }`}
                 >
                   <input
@@ -571,8 +588,8 @@ const Emojis = () => {
                 onClick={handleUploadEmoji}
                 disabled={!emojiName.trim() || !selectedFile || isUploading}
                 className={`px-5 py-2 text-sm font-medium text-white rounded-xl transition flex items-center gap-2 ${!emojiName.trim() || !selectedFile || isUploading
-                    ? "bg-gray-300 cursor-not-allowed"
-                    : "bg-[#DE4B12] hover:bg-orange-600 shadow"
+                  ? "bg-gray-300 cursor-not-allowed"
+                  : "bg-[#DE4B12] hover:bg-orange-600 shadow"
                   }`}
               >
                 {isUploading ? (
