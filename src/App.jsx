@@ -19,6 +19,7 @@ import Verification from "./pages/authentication/Verification";
 import ProtectedRoutes from "./routes/ProtectedRoutes";
 import Posts from "./pages/app/Posts";
 import Reports from "./pages/app/Reports";
+import ChildSafetyReports from "./pages/app/ChildSafetyReports";
 import Collections from "./pages/app/Collections";
 import Requests from "./pages/app/Requests";
 import ReferralContests from "./pages/app/referral-contests/ReferralContests";
@@ -55,6 +56,7 @@ function App() {
         <Route path="user-details/:userId" element={<UserDetails />} />
         <Route path="posts" element={<Posts />} />
         <Route path="reports" element={<Reports />} />
+        <Route path="child-safety-reports" element={<ChildSafetyReports />} />
         <Route path="collections" element={<Collections />} />
         <Route path="requests" element={<Requests />} />
         <Route path="referral-contests" element={<ReferralContests />} />

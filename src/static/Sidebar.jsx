@@ -1,6 +1,7 @@
 import {
   UserPlus,
   MessageSquareWarning,
+  ShieldAlert,
   House,
   Trophy,
   BookOpen,
@@ -29,6 +30,11 @@ export const sidebarData = [
     title: "Reports",
     icon: <MessageSquareWarning />,
     link: "/app/reports",
+  },
+  {
+    title: "Child Safety Reports",
+    icon: <ShieldAlert />,
+    link: "/app/child-safety-reports",
   },
   {
     title: "Referral Contests",
